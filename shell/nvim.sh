@@ -1,6 +1,6 @@
 #!/bin/bash
 function main(){
-	echo 'it will change init.vim please make sure init.vim has be stored'
+	echo 'it will change init.lua please make sure existing nvim config has been backed up'
 	read -p "continue?[y/n]" ch
 	if [[ $ch == "n" ]] || [[ $ch == "N" ]]; then
 		return
@@ -19,22 +19,30 @@ function main(){
 	pip3 install neovim
 	pip3 install pynvim
 
-	rm ~/.config/nvim/init.vim
-	mkdir ~/.config/nvim
-	ln -s $PWD/init.vim ~/.config/nvim/init.vim
-	ln -s $PWD/coc/coc-settings.json ~/.config/nvim/coc-settings.json
-	ln -s $PWD/autoload ~/.config/nvim/autoload
-	ln -s $PWD/ftplugin ~/.config/nvim/ftplugin
-    ln -s $PWD/lua ~/.config/nvim/lua
-	cp $PWD/shell/nvr.py ~/.config/nvim/nvr.py
-	cp -r $PWD/colors ~/.config/nvim/
+	mkdir -p ~/.config/nvim
+	rm -f ~/.config/nvim/init.vim ~/.config/nvim/init.lua
+	ln -sfn "$PWD/init.lua" ~/.config/nvim/init.lua
+	ln -sfn "$PWD/coc/coc-settings.json" ~/.config/nvim/coc-settings.json
+	ln -sfn "$PWD/autoload" ~/.config/nvim/autoload
+	ln -sfn "$PWD/ftplugin" ~/.config/nvim/ftplugin
+	ln -sfn "$PWD/lua" ~/.config/nvim/lua
+	cp "$PWD/shell/nvr.py" ~/.config/nvim/nvr.py
+	if [ -d ~/.config/nvim/colors ] && [ ! -L ~/.config/nvim/colors ]; then
+		rm -rf ~/.config/nvim/colors
+	fi
+	ln -sfn "$PWD/colors" ~/.config/nvim/colors
 
-    # plug install
-    mkdir -p ~/.local/share/nvim/lazy/
-    wget https://gitee.com/mirrorvim/vim-fast/releases/download/latest/nvim.tar.gz
-    tar -zxvf ${PWD}/nvim.tar.gz -C ~/.local/share/nvim/lazy/
+	# plug install
+	mkdir -p ~/.local/share/nvim/lazy/
+	if wget -O "$PWD/nvim.tar.gz" https://gitee.com/mirrorvim/vim-fast/releases/download/latest/nvim.tar.gz; then
+		tar -zxvf "$PWD/nvim.tar.gz" -C ~/.local/share/nvim/lazy/
+		rm -f "$PWD/nvim.tar.gz"
+	fi
 
-    cp -r ~/.vim/plugged/coc.nvim ~/.local/share/nvim/lazy/
+	if [ -d ~/.vim/plugged/coc.nvim ] && [ ! -d ~/.local/share/nvim/lazy/coc.nvim ]; then
+		cp -r ~/.vim/plugged/coc.nvim ~/.local/share/nvim/lazy/
+	fi
+	nvim --headless "+Lazy! install" +qa
 
 	color="$(tput setaf 6)"
 	normal="$(tput sgr0)"

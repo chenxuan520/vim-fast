@@ -211,8 +211,16 @@ augroup ReadPost
 	autocmd TerminalOpen * if &bt=='terminal'|setlocal norelativenumber|setlocal nonumber|endif
 	autocmd BufReadPost * if line("'\"") > 1 && line("'\"") <= line("$") | execute "normal! g'\"" | execute "normal! zz" | endif
 	autocmd BufDelete * if expand('%:p')!=''&& &bt==""|let g:map_recent_close[expand('%:p')] =
-				\{'lnum':line('.'),'col':col('.'),'text':'close at '.strftime("%H:%M"),'time':localtime()}
-				\|endif
+			\{'lnum':line('.'),'col':col('.'),'text':'close at '.strftime("%H:%M"),'time':localtime()}
+			\|endif
+	" nvim 0.11+ 自带右键 PopUp 菜单会在 MenuPopup 时动态 enable/disable。
+	" vim-fast 会 unmenu PopUp 并重建菜单，导致内置回调找不到菜单项时报 E329。
+	" 清掉内置的 nvim.popupmenu 组，避免与自定义右键菜单冲突。
+	if has('nvim') && exists('#nvim.popupmenu#MenuPopup')
+		silent! augroup nvim.popupmenu
+			autocmd!
+		silent! augroup END
+	endif
 	autocmd MenuPopup * call RightMouseMenu()
 augroup END
 
@@ -1194,3 +1202,6 @@ xnoremap <leader>I :AIChat /tran <cr>
 " vim-snippet
 let g:snips_author = 'chenxuan'
 let g:snips_email = '1607772321@qq.com'
+
+" for macvim
+set guifont=DejaVuSansM_Nerd_Font_Mono:h22

@@ -127,7 +127,7 @@ func! s:CodeRun(testfunc,is_bench)
 endfunc
 
 func! s:TestFunc()
-	if match(expand('%'),"test")==-1
+	if match(expand('%'),"_test")==-1
 		CocCommand go.test.generate.function
 	else
 		call <sid>CodeRun(CocAction('getCurrentFunctionSymbol'))

@@ -29,6 +29,11 @@ nnoremap <silent><buffer><space>xc  :call <sid>HppCppturn()<cr>:e <c-r>=@s<cr><c
 
 if exists('g:did_coc_loaded')
 	nnoremap <silent><buffer><space>xc :CocCommand clangd.switchSourceHeader<cr>
+	" auto format
+	augroup CppFormat
+		autocmd!
+		autocmd BufWritePre *.cpp,*.hpp,*.h,*.c silent! call CocAction('format')
+	augroup END
 endif
 
 func! s:Enter()

@@ -1,6 +1,11 @@
 #!/bin/bash
 git pull
-vim -c "PlugInstall" -c "qa"
+if [ -f ~/.vimrc ] && command -v vim >/dev/null 2>&1; then
+	vim -c "PlugInstall" -c "qa"
+fi
+if [ -f ~/.config/nvim/init.lua ] && command -v nvim >/dev/null 2>&1; then
+	nvim --headless "+Lazy! sync" +qa
+fi
 
 echo '       _            __          _   '
 echo '      (_)          / _|        | |  '
