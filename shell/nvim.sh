@@ -32,17 +32,26 @@ function main(){
 	fi
 	ln -sfn "$PWD/colors" ~/.config/nvim/colors
 
-	# plug install
+	# plug install（全程优先走 Gitee 国内镜像，避免直接访问 GitHub 卡顿）
 	mkdir -p ~/.local/share/nvim/lazy/
+	local_pack_ok=0
 	if wget -O "$PWD/nvim.tar.gz" https://gitee.com/mirrorvim/vim-fast/releases/download/latest/nvim.tar.gz; then
 		tar -zxvf "$PWD/nvim.tar.gz" -C ~/.local/share/nvim/lazy/
 		rm -f "$PWD/nvim.tar.gz"
+		local_pack_ok=1
 	fi
 
-	if [ -d ~/.vim/plugged/coc.nvim ] && [ ! -d ~/.local/share/nvim/lazy/coc.nvim ]; then
-		cp -r ~/.vim/plugged/coc.nvim ~/.local/share/nvim/lazy/
+	if [ ! -d ~/.local/share/nvim/lazy/coc.nvim ]; then
+		if [ -d ~/.vim/plugged/coc.nvim ]; then
+			cp -r ~/.vim/plugged/coc.nvim ~/.local/share/nvim/lazy/
+		else
+			git clone --depth=1 -b release https://gitee.com/zgpio/coc.nvim.git ~/.local/share/nvim/lazy/coc.nvim
+		fi
 	fi
-	nvim --headless "+Lazy! install" +qa
+
+	if [ "$local_pack_ok" != "1" ]; then
+		nvim --headless "+Lazy! install" +qa
+	fi
 
 	color="$(tput setaf 6)"
 	normal="$(tput sgr0)"

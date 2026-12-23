@@ -6,19 +6,9 @@ return {
         event = { "BufReadPost", "BufNewFile" },
         config = function()
             require("nvim-treesitter.configs").setup({
-                ensure_installed = {
-                    "c",
-                    "cpp",
-                    "go",
-                    "lua",
-                    "python",
-                    "vim",
-                    "vimdoc",
-                    "bash",
-                    "json",
-                    "markdown",
-                    "markdown_inline",
-                },
+                -- 不在首次启动时强制从 GitHub 下载 parser，保证中国大陆零代理开箱可用；
+                -- 需要额外语言 parser 时可手动执行 :TSInstall <lang>
+                ensure_installed = {},
                 auto_install = false,
                 highlight = {
                     enable = true,
